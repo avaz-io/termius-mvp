@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
+  BarChart3,
   CalendarCheck,
   CalendarX2,
   Clock,
@@ -151,6 +152,12 @@ export function AdminDashboard({
               </>
             )}
           </span>
+          <Button asChild variant="outline" size="xl">
+            <Link href="/admin/stats">
+              <BarChart3 aria-hidden="true" />
+              {t("admin.stats")}
+            </Link>
+          </Button>
           <form action={logout}>
             <Button type="submit" variant="outline" size="xl">
               <LogOut aria-hidden="true" />

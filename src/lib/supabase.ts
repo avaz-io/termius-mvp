@@ -26,3 +26,11 @@ export function getSupabase(): SupabaseClient<Database> {
   });
   return client;
 }
+
+/**
+ * True when the API rejected a column it doesn't know, e.g. visitor_id before
+ * supabase/migrations/001_visitor_ids.sql has run. Callers then retry without it.
+ */
+export function isMissingColumnError(error: { code?: string } | null | undefined) {
+  return error?.code === "PGRST204" || error?.code === "42703";
+}

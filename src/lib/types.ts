@@ -56,6 +56,8 @@ export type Feedback = {
   rating: number;
   message: string | null;
   page: string | null;
+  /** Anonymous browser id (localStorage), null for older rows */
+  visitor_id: string | null;
   created_at: string;
 };
 
@@ -63,6 +65,8 @@ export type AppEvent = {
   id: string;
   type: string;
   centre_id: string | null;
+  /** Anonymous browser id (localStorage), null for older rows */
+  visitor_id: string | null;
   created_at: string;
 };
 
@@ -76,8 +80,8 @@ export type BookingInsert = Omit<Booking, "id" | "created_at"> & Partial<Pick<Bo
 export type AlertSignupInsert = Pick<AlertSignup, "centre_id" | "phone"> &
   Partial<Pick<AlertSignup, "id" | "threshold_minutes" | "created_at">>;
 export type FeedbackInsert = Pick<Feedback, "rating"> &
-  Partial<Pick<Feedback, "id" | "message" | "page" | "created_at">>;
-export type AppEventInsert = Pick<AppEvent, "type"> & Partial<Pick<AppEvent, "id" | "centre_id" | "created_at">>;
+  Partial<Pick<Feedback, "id" | "message" | "page" | "visitor_id" | "created_at">>;
+export type AppEventInsert = Pick<AppEvent, "type"> & Partial<Pick<AppEvent, "id" | "centre_id" | "visitor_id" | "created_at">>;
 
 /** Arguments of the book_slot() database function. */
 export type BookSlotArgs = { slot_id: string; name: string; phone: string };

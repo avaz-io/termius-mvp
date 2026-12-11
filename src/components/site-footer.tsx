@@ -9,7 +9,7 @@ export function SiteFooter() {
 
   return (
     <footer className="bg-navy text-sm text-white/70">
-      <div className="page-container flex flex-col gap-4 py-8 md:flex-row md:items-center md:justify-between">
+      <div className="page-container flex flex-col gap-4 pt-8 pb-24 md:flex-row md:items-center md:justify-between">
         <p className="flex items-center gap-3">
           <LogoMark onDark className="size-7" />
           <span>

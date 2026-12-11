@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Suspense } from "react";
+import { FeedbackButton } from "@/components/feedback/feedback-button";
 import { PageViewTracker } from "@/components/page-view-tracker";
 import { Providers } from "@/components/providers";
 import { SiteFooter } from "@/components/site-footer";
@@ -43,6 +44,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {/* usePathname needs Suspense on routes with dynamic params */}
           <Suspense fallback={null}>
             <PageViewTracker />
+          </Suspense>
+          <Suspense fallback={null}>
+            <FeedbackButton />
           </Suspense>
         </Providers>
       </body>

@@ -102,6 +102,7 @@ create table public.feedback (
   rating     smallint not null check (rating between 1 and 5),
   message    text check (char_length(message) <= 2000),
   page       text check (char_length(page) <= 200),
+  visitor_id uuid,  -- anonymous browser id (localStorage), see events
   created_at timestamptz not null default now()
 );
 
@@ -110,6 +111,9 @@ create table public.events (
   id         uuid primary key default gen_random_uuid(),
   type       text not null check (type ~ '^[a-z][a-z0-9_.:-]{0,49}$'),
   centre_id  uuid references public.centres (id) on delete set null,
+  -- Random id kept in the visitor's localStorage: counts unique visitors and
+  -- lets the stats leave out team devices. Not linked to a name or phone.
+  visitor_id uuid,
   created_at timestamptz not null default now()
 );
 
@@ -122,6 +126,7 @@ create index alert_signups_centre_created_idx on public.alert_signups (centre_id
 create index feedback_created_idx on public.feedback (created_at desc);
 create index events_type_created_idx on public.events (type, created_at desc);
 create index events_centre_created_idx on public.events (centre_id, created_at desc);
+create index events_visitor_idx on public.events (visitor_id);
 
 -- ---------------------------------------------------------------------------
 -- 3. Keep queue_status.updated_at fresh on every change ("updated X min ago")
