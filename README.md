@@ -15,6 +15,12 @@ npm run dev
 
 Open http://localhost:3000.
 
+## Database (Supabase)
+
+In the Supabase SQL Editor, run `supabase/schema.sql`, then `supabase/seed.sql`.
+The seed can be re-run at any time (it adds new days' slots and never deletes bookings).
+Re-running the schema deletes all data, so after launch change it with small `ALTER` statements.
+
 ## Stack
 
 Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Supabase · Vercel
