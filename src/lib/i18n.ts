@@ -83,7 +83,7 @@ const en = {
   "how.step2.body": "Pick a 30-minute slot that suits you and get a booking code.",
   "how.step3.title": 'Get a "go now" alert',
   "how.step3.body":
-    "We text you when the queue gets short, and warn you if the centre's system is down.",
+    " We alert you on the page when the queue gets short (SMS coming soon), and warn you if the centre's system is down",
 
   // Landing: pricing
   "pricing.eyebrow": "Pricing",
@@ -188,7 +188,7 @@ const en = {
 
   // Go-now alert pre-order
   "alert.title": "Don't wait blindly",
-  "alert.body": "Get a Go-now alert: we text you when the queue is short, and warn you if the centre's system is down.",
+  "alert.body": "Get a Go-now alert:  We alert you on the page when the queue gets short (SMS coming soon), and warn you if the centre's system is down.",
   "alert.cta": "Get the alert",
   "alert.dialogTitle": "Go-now alert",
   "alert.dialogBody": "For {centre}. We'll text you when the wait is short enough to go.",
