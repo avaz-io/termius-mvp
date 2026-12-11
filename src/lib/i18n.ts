@@ -20,6 +20,7 @@ const en = {
   "nav.closeMenu": "Close menu",
 
   "lang.label": "Language",
+  "theme.toggle": "Switch light / dark mode",
 
   "footer.pilot": "Pilot project by Group 4, NewUU × Uzum",
   "footer.dataNote": "Queue data in the pilot is updated by centre staff.",
@@ -47,6 +48,7 @@ const uz: Record<TKey, string> = {
   "nav.closeMenu": "Menyuni yopish",
 
   "lang.label": "Til",
+  "theme.toggle": "Yorug' / tungi rejimni almashtirish",
 
   "footer.pilot": "Group 4 pilot loyihasi, NewUU × Uzum",
   "footer.dataNote": "Pilot davomida navbat ma'lumotlarini markaz xodimlari yangilaydi.",

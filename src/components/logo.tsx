@@ -20,11 +20,16 @@ export function LogoMark({
       className={cn("size-8 shrink-0", className)}
     >
       <rect
-        width="32"
-        height="32"
-        rx="9"
-        fill={onDark ? "rgb(255 255 255 / 0.08)" : "#14213D"}
-        stroke={onDark ? "rgb(255 255 255 / 0.16)" : "none"}
+        x="0.5"
+        y="0.5"
+        width="31"
+        height="31"
+        rx="8.5"
+        className={
+          onDark
+            ? "fill-white/8 stroke-white/16"
+            : "fill-navy stroke-transparent dark:fill-[#1a2a4d] dark:stroke-white/15"
+        }
       />
       <rect x="8" y="7" width="16" height="3.5" rx="1.75" fill="#FFFFFF" />
       <circle cx="16" cy="15" r="2.4" fill="#E86A1F" />
@@ -36,7 +41,7 @@ export function LogoMark({
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn("text-xl font-extrabold tracking-tight text-navy", className)}>
+    <span className={cn("text-xl font-extrabold tracking-tight text-heading", className)}>
       Termius
     </span>
   );

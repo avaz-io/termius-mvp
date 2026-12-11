@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { LockKeyhole, Menu, X } from "lucide-react";
 import { useI18n } from "@/components/i18n-provider";
 import { LanguageToggle } from "@/components/language-toggle";
 import { LogoMark, Wordmark } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import type { TKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -64,16 +65,27 @@ function NavLink(props: NavItemProps) {
 }
 
 const desktopLink =
-  "rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface hover:text-navy";
-const desktopActive = "bg-surface text-navy";
+  "rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-heading";
+const desktopActive = "bg-accent text-heading";
 const mobileLink =
-  "rounded-xl px-3 py-3 text-base font-semibold text-ink transition-colors hover:bg-surface";
-const mobileActive = "bg-surface text-navy";
+  "rounded-xl px-3 py-3 text-base font-semibold text-ink transition-colors hover:bg-accent";
+const mobileActive = "bg-accent text-heading";
+
+// "Has the page scrolled?" as an external store: re-renders only when the answer changes.
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
+const getScrolled = () => window.scrollY > 4;
+const getScrolledOnServer = () => false;
 
 export function SiteHeader() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const scrolled = useSyncExternalStore(subscribeToScroll, getScrolled, getScrolledOnServer);
+  // Transparent at the top of the page, frosted glass once content slides under it.
+  const solid = scrolled || open;
 
   useEffect(() => {
     if (!open) return;
@@ -85,7 +97,14 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/80 bg-white/85 backdrop-blur-md">
+    <header
+      className={cn(
+        "sticky top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-200",
+        solid
+          ? "border-border/70 bg-background/80 shadow-[0_10px_30px_-20px_rgb(0_0_0/0.35)] backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-background/65"
+          : "border-transparent bg-transparent",
+      )}
+    >
       <div className="page-container flex h-16 items-center gap-8">
         <Link
           href="/"
@@ -111,17 +130,18 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 sm:gap-4">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
           <NavLink
             href="/admin"
             match="/admin"
-            className="hidden items-center gap-1.5 rounded-md px-1 text-xs font-medium text-muted-foreground transition-colors hover:text-navy md:inline-flex"
-            activeClassName="text-navy"
+            className="hidden items-center gap-1.5 rounded-md px-1 text-xs font-medium text-muted-foreground transition-colors hover:text-heading md:mr-1 md:inline-flex"
+            activeClassName="text-heading"
           >
             <LockKeyhole className="size-3.5" aria-hidden="true" />
             {t("nav.admin")}
           </NavLink>
           <LanguageToggle />
+          <ThemeToggle />
           <Button
             variant="ghost"
             size="icon"
@@ -140,7 +160,7 @@ export function SiteHeader() {
         id="mobile-nav"
         aria-label={t("nav.main")}
         hidden={!open}
-        className="border-t border-border/80 bg-white md:hidden"
+        className="border-t border-border/70 md:hidden"
       >
         <div className="page-container flex flex-col gap-1 py-3">
           {MAIN_LINKS.map((link) => (
@@ -159,8 +179,8 @@ export function SiteHeader() {
             href="/admin"
             match="/admin"
             onNavigate={close}
-            className="mt-1 inline-flex items-center gap-1.5 self-start rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-navy"
-            activeClassName="text-navy"
+            className="mt-1 inline-flex items-center gap-1.5 self-start rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-heading"
+            activeClassName="text-heading"
           >
             <LockKeyhole className="size-3.5" aria-hidden="true" />
             {t("nav.admin")}

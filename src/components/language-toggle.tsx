@@ -17,7 +17,7 @@ export function LanguageToggle({ className }: { className?: string }) {
       role="group"
       aria-label={t("lang.label")}
       className={cn(
-        "inline-flex items-center rounded-full border border-border bg-surface p-0.5 text-xs font-semibold",
+        "inline-flex items-center rounded-full border border-border bg-muted/60 p-0.5 text-xs font-semibold",
         className,
       )}
     >
@@ -33,8 +33,8 @@ export function LanguageToggle({ className }: { className?: string }) {
             className={cn(
               "cursor-pointer rounded-full px-3 py-1.5 transition-colors",
               active
-                ? "bg-white text-navy shadow-soft"
-                : "text-muted-foreground hover:text-navy",
+                ? "bg-card text-heading shadow-soft dark:bg-accent"
+                : "text-muted-foreground hover:text-heading",
             )}
           >
             <span className="sm:hidden">{option.short}</span>
