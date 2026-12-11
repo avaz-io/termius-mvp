@@ -138,6 +138,38 @@ export function formatDay(date: string, today: string, locale: Locale, t: Transl
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
+const intlLocale = (locale: Locale) => (locale === "uz" ? "uz-Latn" : "en-GB");
+const atUtcMidnight = (date: string) => new Date(`${date}T00:00:00Z`);
+
+/** "Sat" */
+export function formatWeekday(date: string, locale: Locale) {
+  return new Intl.DateTimeFormat(intlLocale(locale), { weekday: "short", timeZone: "UTC" }).format(atUtcMidnight(date));
+}
+
+/** "12 Dec" */
+export function formatDateShort(date: string, locale: Locale) {
+  return new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short", timeZone: "UTC" }).format(
+    atUtcMidnight(date),
+  );
+}
+
+/** "Saturday, 12 December" */
+export function formatDateLong(date: string, locale: Locale) {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(atUtcMidnight(date));
+}
+
+/** "09:30:00" + 30 -> "10:00" */
+export function addMinutesToTime(time: string, minutes: number) {
+  const [h, m] = time.split(":").map(Number);
+  const total = h * 60 + m + minutes;
+  return `${String(Math.floor(total / 60) % 24).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
 /** Loose search: case, accents and the different apostrophes in "Ulug'bek" don't matter. */
 export function normalizeSearch(text: string) {
   return text

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect } from "react";
 import {
   ArrowLeft,
-  CalendarClock,
   CalendarPlus,
   Clock,
   Lightbulb,
@@ -13,7 +12,9 @@ import {
   TriangleAlert,
   Users,
 } from "lucide-react";
+import { GoNowCard } from "@/components/alerts/go-now-card";
 import { AnimatedValue } from "@/components/animated-number";
+import { BookingSection } from "@/components/centres/booking-section";
 import { useI18n } from "@/components/i18n-provider";
 import { LiveBadge } from "@/components/live-badge";
 import { StatusPill } from "@/components/status-pill";
@@ -191,13 +192,13 @@ export function CentreLive({ slug }: { slug: string }) {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         {/* Best time to go */}
-        <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-soft sm:p-8">
+        <div className="flex flex-col items-start rounded-3xl border border-border/70 bg-card p-6 shadow-soft sm:p-8">
           <h2 className="flex items-center gap-2 text-xl font-bold">
             <Lightbulb className="size-5 text-orange" aria-hidden="true" />
             {t("centre.bestTime")}
           </h2>
           {queue && <p className="mt-3 text-lg text-ink">{t(ADVICE[level])}</p>}
-          <div className="mt-5 rounded-2xl bg-muted/70 p-5">
+          <div className="mt-5 w-full rounded-2xl bg-muted/70 p-5">
             <p className="text-sm font-medium text-muted-foreground">{t("centre.nextSlot")}</p>
             {next ? (
               <>
@@ -212,20 +213,20 @@ export function CentreLive({ slug }: { slug: string }) {
               <p className="mt-1 text-ink">{t("centre.noSlots")}</p>
             )}
           </div>
+          <a
+            href="#book"
+            className="mt-5 inline-flex items-center gap-1.5 font-semibold text-orange underline-offset-4 hover:underline"
+          >
+            <CalendarPlus className="size-4" aria-hidden="true" />
+            {t("centre.bookLink")}
+          </a>
         </div>
 
-        {/* Booking: built in the next step */}
-        <div className="flex flex-col rounded-3xl border-2 border-dashed border-border bg-card/50 p-6 sm:p-8">
-          <h2 className="flex items-center gap-2 text-xl font-bold">
-            <CalendarPlus className="size-5 text-orange" aria-hidden="true" />
-            {t("centre.bookTitle")}
-          </h2>
-          <p className="mt-3 text-ink">{t("centre.bookBody")}</p>
-          <p className="mt-auto flex items-center gap-2 pt-6 text-sm text-muted-foreground">
-            <CalendarClock className="size-4 shrink-0" aria-hidden="true" />
-            {t("centre.bookSoon")}
-          </p>
-        </div>
+        <GoNowCard centre={centre} queue={queue} />
+      </div>
+
+      <div className="mt-6">
+        <BookingSection centre={centre} slots={slots} now={now} />
       </div>
     </section>
   );
@@ -242,6 +243,7 @@ export function CentreLiveSkeleton() {
         <div className="h-56 animate-pulse rounded-3xl bg-card shadow-soft" />
         <div className="h-56 animate-pulse rounded-3xl bg-card shadow-soft" />
       </div>
+      <div className="mt-6 h-80 animate-pulse rounded-3xl bg-card shadow-soft" />
     </section>
   );
 }

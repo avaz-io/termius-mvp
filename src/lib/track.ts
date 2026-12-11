@@ -2,7 +2,7 @@
 
 import { getSupabase } from "@/lib/supabase";
 
-export type EventType = "page_view" | "centre_view";
+export type EventType = "page_view" | "centre_view" | "booking_created" | "alert_preorder";
 
 // "This is me" opt-out: team devices set this flag in the staff panel, so
 // rehearsals and demos don't count as real visits.

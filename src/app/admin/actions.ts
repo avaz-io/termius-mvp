@@ -11,7 +11,7 @@ import {
   requireAdmin,
   sessionToken,
 } from "@/lib/admin-auth";
-import { tashkentNow } from "@/lib/queue";
+import { addDays, tashkentNow } from "@/lib/queue";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import type { QueueStatus } from "@/lib/types";
 
@@ -165,21 +165,27 @@ export async function setSystemDown(centreId: string, isDown: boolean): Promise<
 }
 
 // ---------------------------------------------------------------------------
-// Today's bookings (anon can't read bookings, so this goes through the server)
+// Bookings for today or tomorrow (anon can't read bookings, so this goes through the server)
 // ---------------------------------------------------------------------------
 
 export type AdminBooking = { id: string; time: string; name: string; code: string };
 export type BookingsResult = { ok: true; bookings: AdminBooking[] } | { ok: false };
 
-export async function getTodaysBookings(centreId: string): Promise<BookingsResult> {
+export type BookingsDay = "today" | "tomorrow";
+
+export async function getBookings(centreId: string, day: BookingsDay): Promise<BookingsResult> {
   await requireAdmin();
-  if (typeof centreId !== "string" || !UUID.test(centreId)) return { ok: false };
+  if (typeof centreId !== "string" || !UUID.test(centreId) || (day !== "today" && day !== "tomorrow")) {
+    return { ok: false };
+  }
+  const today = tashkentNow().date;
+  const date = day === "today" ? today : addDays(today, 1);
 
   const { data, error } = await getSupabaseAdmin()
     .from("bookings")
     .select("id, name, code, slots!inner(date, start_time)")
     .eq("centre_id", centreId)
-    .eq("slots.date", tashkentNow().date);
+    .eq("slots.date", date);
   if (error) {
     console.error("[admin] loading bookings failed", error);
     return { ok: false };

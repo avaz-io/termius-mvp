@@ -17,10 +17,11 @@ import {
 } from "lucide-react";
 import {
   changeQueue,
-  getTodaysBookings,
+  getBookings,
   logout,
   setSystemDown,
   setWaitingCount,
+  type BookingsDay,
   type BookingsResult,
   type QueueOp,
   type QueueResult,
@@ -36,6 +37,7 @@ import { Switch } from "@/components/ui/switch";
 import { useCentres } from "@/hooks/use-centres";
 import { useNow } from "@/hooks/use-now";
 import { useTrackingOptOut } from "@/hooks/use-tracking-opt-out";
+import { subscribeToChanges } from "@/lib/realtime";
 import type { TKey } from "@/lib/i18n";
 import {
   formatTime,
@@ -427,34 +429,57 @@ function ControlsCard({ centre, run }: { centre: CentreWithQueue; run: Run }) {
 
 function BookingsCard({ centreId }: { centreId: string }) {
   const { t } = useI18n();
+  const [day, setDay] = useState<BookingsDay>("today");
   const [reload, setReload] = useState(0);
-  const [state, setState] = useState<{ centreId: string; reload: number; result: BookingsResult } | null>(
-    null,
-  );
+  const [state, setState] = useState<{
+    key: string;
+    reload: number;
+    result: BookingsResult;
+  } | null>(null);
+  const key = `${centreId}:${day}`;
 
   useEffect(() => {
     let cancelled = false;
     const load = () => {
-      getTodaysBookings(centreId).then(
+      getBookings(centreId, day).then(
         (result) => {
-          if (!cancelled && result) setState({ centreId, reload, result });
+          if (!cancelled && result) setState({ key, reload, result });
         },
         () => {
-          if (!cancelled) setState({ centreId, reload, result: { ok: false } });
+          if (!cancelled) setState({ key, reload, result: { ok: false } });
         },
       );
     };
     load();
     const id = window.setInterval(load, BOOKINGS_POLL_MS);
+    // A new booking takes a place in a slot: that slot change arrives over
+    // Realtime, so the list refreshes within a second or two.
+    let debounce: number | undefined;
+    const unsubscribe = subscribeToChanges(
+      `admin-bookings-${centreId}`,
+      [
+        {
+          table: "slots",
+          filter: `centre_id=eq.${centreId}`,
+          onChange: () => {
+            window.clearTimeout(debounce);
+            debounce = window.setTimeout(load, 400);
+          },
+        },
+      ],
+      () => {},
+    );
     return () => {
       cancelled = true;
       window.clearInterval(id);
+      window.clearTimeout(debounce);
+      unsubscribe();
     };
-  }, [centreId, reload]);
+  }, [centreId, day, key, reload]);
 
-  // Keep showing this centre's list while a refresh is in flight.
-  const result = state?.centreId === centreId ? state.result : null;
-  const loading = !state || state.centreId !== centreId || state.reload !== reload;
+  // Keep showing this list while a refresh is in flight.
+  const result = state?.key === key ? state.result : null;
+  const loading = !state || state.key !== key || state.reload !== reload;
 
   return (
     <section
@@ -480,6 +505,23 @@ function BookingsCard({ centreId }: { centreId: string }) {
         >
           <RotateCw className={cn("size-5", loading && "animate-spin")} aria-hidden="true" />
         </Button>
+      </div>
+
+      <div role="group" aria-label={t("admin.bookings")} className="mt-4 inline-flex rounded-xl bg-muted p-1">
+        {(["today", "tomorrow"] as const).map((d) => (
+          <button
+            key={d}
+            type="button"
+            aria-pressed={day === d}
+            onClick={() => setDay(d)}
+            className={cn(
+              "h-10 rounded-lg px-4 text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              day === d ? "bg-card text-heading shadow-xs" : "text-muted-foreground hover:text-heading",
+            )}
+          >
+            {t(d === "today" ? "day.today" : "day.tomorrow")}
+          </button>
+        ))}
       </div>
 
       <div className="mt-4">
