@@ -163,6 +163,26 @@
   @media (width >= 40rem) {
     padding-inline: 1.5rem;
   }
+
+  /* Wider column on big screens and projectors */
+  @media (width >= 96rem) {
+    max-width: 80rem;
+  }
+}
+
+/* Gentle float for preview cards (only when motion is welcome) */
+@theme {
+  --animate-float: float 7s ease-in-out infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
 }
 
 @layer base {
@@ -221,6 +241,7 @@
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
+    mask-image: linear-gradient(to bottom, #000 65%, transparent);
   }
 
   .hero-blob {
@@ -274,10 +295,27 @@
     mask-image: radial-gradient(ellipse 70% 62% at 50% 42%, #000 25%, transparent 78%);
   }
 
+  /* A row of people in the hero preview; a soft wave runs along the queue */
+  .queue-dot {
+    animation: queue-wave 2.8s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 140ms);
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .hero-blob {
+    .hero-blob,
+    .queue-dot {
       animation: none;
     }
+  }
+}
+
+@keyframes queue-wave {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  40% {
+    opacity: 1;
   }
 }
 

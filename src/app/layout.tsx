@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
-import { I18nProvider } from "@/components/i18n-provider";
+import { Suspense } from "react";
+import { PageViewTracker } from "@/components/page-view-tracker";
+import { Providers } from "@/components/providers";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
@@ -34,14 +35,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // suppressHydrationWarning: next-themes sets the theme class on <html> before React hydrates.
     <html lang="en" className={`${inter.variable} h-full`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
-        <ThemeProvider>
-          <I18nProvider>
-            <SiteHeader />
-            <main className="flex flex-1 flex-col">{children}</main>
-            <SiteFooter />
-            <Toaster position="top-center" />
-          </I18nProvider>
-        </ThemeProvider>
+        <Providers>
+          <SiteHeader />
+          <main className="flex flex-1 flex-col">{children}</main>
+          <SiteFooter />
+          <Toaster position="top-center" />
+          {/* usePathname needs Suspense on routes with dynamic params */}
+          <Suspense fallback={null}>
+            <PageViewTracker />
+          </Suspense>
+        </Providers>
       </body>
     </html>
   );
