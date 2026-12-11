@@ -31,6 +31,14 @@ export const LEVEL_TEXT: Record<QueueLevel, string> = {
 };
 
 /** "~35 min", "~1 h", "~1 h 10 min" */
+/** Solid background in the status colour (status bars and dots). */
+export const LEVEL_BG: Record<QueueLevel, string> = {
+  short: "bg-success",
+  medium: "bg-warning",
+  long: "bg-danger",
+  down: "bg-danger",
+};
+
 export function formatWait(minutes: number, t: Translate) {
   if (minutes <= 0) return t("wait.none");
   if (minutes < 60) return t("wait.min", { m: minutes });

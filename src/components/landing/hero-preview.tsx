@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils";
 
 // Design preview of a centre card. Every number here is illustrative and the
 // card says "Preview", so it is never mistaken for real queue data.
-const PREVIEW = { waiting: 12, waitMinutes: 80, serving: 48, updatedMinAgo: 2 };
+// 5 people × 7 min = ~35 min: amber, matching our own rule (15–45 min).
+const PREVIEW = { waiting: 5, waitMinutes: 35, serving: 48, updatedMinAgo: 2 };
 
 export function HeroPreview({ className }: { className?: string }) {
   const { t } = useI18n();

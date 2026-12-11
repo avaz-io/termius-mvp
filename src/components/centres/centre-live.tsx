@@ -27,6 +27,7 @@ import {
   formatUpdated,
   formatWait,
   isStale,
+  LEVEL_BG,
   LEVEL_TEXT,
   nextFreeSlot,
   queueLevel,
@@ -36,13 +37,6 @@ import {
 } from "@/lib/queue";
 import { track } from "@/lib/track";
 import { cn } from "@/lib/utils";
-
-const LEVEL_BAR: Record<QueueLevel, string> = {
-  short: "bg-success",
-  medium: "bg-warning",
-  long: "bg-danger",
-  down: "bg-danger",
-};
 
 const ADVICE: Record<QueueLevel, TKey> = {
   short: "centre.goNow",
@@ -138,7 +132,7 @@ export function CentreLive({ slug }: { slug: string }) {
 
       {/* Live panel */}
       <div className="relative mt-6 overflow-hidden rounded-3xl border border-border/70 bg-card shadow-lift">
-        <div className={cn("h-1.5 w-full transition-colors duration-500", LEVEL_BAR[level])} />
+        <div className={cn("h-1.5 w-full transition-colors duration-500", LEVEL_BG[level])} />
         <div className="p-6 sm:p-10">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <LiveBadge state={live} className="text-sm" />

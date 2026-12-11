@@ -14,9 +14,12 @@ async function fetchCentres() {
   return data;
 }
 
-/** All centres with their live queue. Realtime keeps it fresh; polling is the safety net. */
-export function useCentres() {
-  const [centres, setCentres] = useState<CentreWithQueue[] | null>(null);
+/**
+ * All centres with their live queue. Realtime keeps it fresh; polling is the safety net.
+ * `initial` (e.g. loaded on the server) shows data immediately; it is refreshed on mount.
+ */
+export function useCentres(initial: CentreWithQueue[] | null = null) {
+  const [centres, setCentres] = useState<CentreWithQueue[] | null>(initial);
   const [error, setError] = useState(false);
   const [live, setLive] = useState<LiveState>("connecting");
 
@@ -36,6 +39,16 @@ export function useCentres() {
     );
   }, []);
 
+  /** Merge a fresh queue row (from Realtime or a staff action), keeping whichever is newer. */
+  const applyQueue = useCallback((row: QueueStatus) => {
+    setCentres(
+      (prev) =>
+        prev?.map((c) =>
+          c.id === row.centre_id ? { ...c, queue_status: newerQueue(c.queue_status, row) } : c,
+        ) ?? prev,
+    );
+  }, []);
+
   useEffect(() => {
     load();
 
@@ -46,12 +59,7 @@ export function useCentres() {
           table: "queue_status",
           onChange: (payload) => {
             if (payload.eventType === "DELETE") return load();
-            const row = payload.new as QueueStatus;
-            setCentres((prev) =>
-              prev?.map((c) =>
-                c.id === row.centre_id ? { ...c, queue_status: newerQueue(c.queue_status, row) } : c,
-              ) ?? prev,
-            );
+            applyQueue(payload.new as QueueStatus);
           },
         },
       ],
@@ -69,7 +77,7 @@ export function useCentres() {
       window.clearInterval(poll);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [load]);
+  }, [load, applyQueue]);
 
-  return { centres, error, live, retry: load };
+  return { centres, error, live, retry: load, applyQueue };
 }

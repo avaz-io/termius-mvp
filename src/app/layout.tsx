@@ -39,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SiteHeader />
           <main className="flex flex-1 flex-col">{children}</main>
           <SiteFooter />
-          <Toaster position="top-center" />
+          <Toaster position="top-center" richColors />
           {/* usePathname needs Suspense on routes with dynamic params */}
           <Suspense fallback={null}>
             <PageViewTracker />

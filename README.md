@@ -21,6 +21,12 @@ In the Supabase SQL Editor, run `supabase/schema.sql`, then `supabase/seed.sql`.
 The seed can be re-run at any time (it adds new days' slots and never deletes bookings).
 Re-running the schema deletes all data, so after launch change it with small `ALTER` statements.
 
+## Staff panel
+
+Open `/admin` and enter `ADMIN_PASSCODE`. Staff update the live queue there ("+1 arrived", "Call next",
+"System down"), and the public centre pages update within about a second. On team phones and laptops,
+switch on "This is me" so rehearsal visits are not counted in the stats.
+
 ## Stack
 
 Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Supabase · Vercel
